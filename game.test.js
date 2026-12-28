@@ -1,12 +1,14 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { move, addRandomTile, newBoard, canMove, hasWon, emptyBoard } = require('./game.js');
+const { move, addRandomTile, newBoard, canMove, hasWon, emptyBoard, isValidBoard } = require('./game.js');
 
 const row = (...values) => [values, [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]];
 
 test('merges equal tiles and adds them to the score', () => {
   const result = move(row(2, 0, 2, 4), 'left');
-  assert.deepEqual(result, { board: row(4, 4, 0, 0), gained: 4, moved: true });
+  assert.deepEqual(result.board, row(4, 4, 0, 0));
+  assert.equal(result.gained, 4);
+  assert.equal(result.moved, true);
 });
 
 test('a tile merges only once per move', () => {
@@ -66,4 +68,20 @@ test('new tiles are 4 below the 10% mark and 2 otherwise', () => {
 
 test('adding a tile to a full board changes nothing', () => {
   assert.deepEqual(addRandomTile(STUCK), STUCK);
+});
+
+test('reports where each tile slid', () => {
+  assert.deepEqual(move(row(2, 0, 2, 4), 'right').slides, [
+    { value: 4, from: [0, 3], to: [0, 3] },
+    { value: 2, from: [0, 2], to: [0, 2] },
+    { value: 2, from: [0, 0], to: [0, 2] },
+  ]);
+});
+
+test('accepts real boards and rejects damaged saves', () => {
+  assert.equal(isValidBoard(STUCK), true);
+  assert.equal(isValidBoard(newBoard()), true);
+  for (const bad of [undefined, 'x', [], [[2]], emptyBoard(), row(3, 0, 0, 0), row('2', null, 0, 0)]) {
+    assert.equal(isValidBoard(bad), false);
+  }
 });

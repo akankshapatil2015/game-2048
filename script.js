@@ -7,9 +7,11 @@ const KEYS = {
   ArrowRight: 'right',
 };
 const MIN_SWIPE = 30; // pixels
+const SAVE_KEY = 'game-2048';
 
 const boardEl = document.getElementById('board');
 const scoreEl = document.getElementById('value');
+const bestEl = document.getElementById('best');
 const helpEl = document.getElementById('description');
 const overlayEl = document.getElementById('overlay');
 const overlayTextEl = document.getElementById('overlay-text');
@@ -18,7 +20,35 @@ const newGameEl = document.getElementById('new-game');
 
 let board;
 let score;
+let best = 0;
 let keepGoing; // true once the player chooses to continue after 2048
+
+/* Saving. Storage can be blocked or full; the game still works without it. */
+function save() {
+  try {
+    localStorage.setItem(
+      SAVE_KEY,
+      JSON.stringify({ board, score, best, keepGoing })
+    );
+  } catch {}
+}
+
+function loadGame() {
+  let saved = null;
+  try {
+    saved = JSON.parse(localStorage.getItem(SAVE_KEY));
+  } catch {}
+
+  if (Number.isInteger(saved?.best)) best = saved.best;
+  if (!isValidBoard(saved?.board) || !Number.isInteger(saved.score)) {
+    startGame();
+    return;
+  }
+  board = saved.board;
+  score = saved.score;
+  keepGoing = saved.keepGoing === true;
+  render();
+}
 
 function startGame() {
   board = newBoard();
@@ -41,25 +71,67 @@ function play(direction) {
 
   board = addRandomTile(result.board);
   score += result.gained;
-  render();
+  render(result);
 }
 
-function render() {
-  boardEl.replaceChildren(
-    ...board.flat().map((value) => {
+function createTile(value, row, col) {
+  const tile = document.createElement('div');
+  tile.className = `tile tile-${value}`;
+  if (value > 1000) tile.classList.add('small');
+  else if (value > 100) tile.classList.add('medium');
+  tile.textContent = value;
+  tile.style.gridArea = `${row + 1} / ${col + 1}`;
+  return tile;
+}
+
+// Starts a tile at its old cell; the CSS animation slides it into place.
+function slideFrom(tile, from, to) {
+  tile.classList.add('slide');
+  tile.style.setProperty('--dx', from[1] - to[1]);
+  tile.style.setProperty('--dy', from[0] - to[0]);
+}
+
+// Pass the result of move() to animate it; without it the board just appears.
+function render(moveResult) {
+  const elements = [];
+
+  for (let r = 0; r < 4; r++) {
+    for (let c = 0; c < 4; c++) {
       const cell = document.createElement('div');
       cell.className = 'cell';
-      if (value !== 0) {
-        cell.textContent = value;
-        cell.classList.add('tile', `tile-${value}`);
-        if (value > 1000) cell.classList.add('small');
-        else if (value > 100) cell.classList.add('medium');
+      cell.style.gridArea = `${r + 1} / ${c + 1}`;
+      elements.push(cell);
+      if (board[r][c] === 0) continue;
+
+      const tile = createTile(board[r][c], r, c);
+      const arrivals = (moveResult?.slides ?? []).filter(
+        ({ to }) => to[0] === r && to[1] === c
+      );
+
+      if (arrivals.length === 1) {
+        slideFrom(tile, arrivals[0].from, [r, c]);
+      } else if (arrivals.length === 2) {
+        // Slide the two old tiles in, then pop the merged one on top.
+        for (const { value, from } of arrivals) {
+          const ghost = createTile(value, r, c);
+          ghost.classList.add('ghost');
+          slideFrom(ghost, from, [r, c]);
+          elements.push(ghost);
+        }
+        tile.classList.add('merged');
+      } else if (moveResult) {
+        tile.classList.add('new');
       }
-      return cell;
-    })
-  );
+      elements.push(tile);
+    }
+  }
+
+  boardEl.replaceChildren(...elements);
+  best = Math.max(best, score);
   scoreEl.textContent = score;
+  bestEl.textContent = best;
   renderOverlay();
+  save();
 }
 
 function renderOverlay() {
@@ -118,4 +190,4 @@ keepGoingEl.addEventListener('click', () => {
   render();
 });
 
-startGame();
+loadGame();
