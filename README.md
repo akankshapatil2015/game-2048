@@ -1,49 +1,29 @@
 # 2048 Game Implementation
 
-This project is a simple implementation of the 2048 game using HTML, CSS, and JavaScript. The game allows users to combine tiles of the same value to achieve the target score of 2048. If the grid is full and no moves are possible, the game will display a "Try Again" message.
+A 2048 game built with HTML, CSS, and JavaScript. Combine tiles of the same value until you reach 2048.
 
 ---
 
 ## Features
 
-- **Dynamic Grid:** A 4x4 grid where tiles merge when moved in the same direction.
-- **Game Over Detection:** Displays a message when the grid is full and no moves are possible.
-- **Customizable Overlay:** A styled overlay appears when the game is over.
-- **Restart Button:** Allows users to restart the game after losing.
-
----
-
-## How It Works
-
-### Gameplay
-- Use arrow keys to move tiles on the grid.
-- Tiles of the same value merge into one when they collide.
-- The game ends when the grid is full, and no valid moves remain.
-
-### Loss Condition
-When all grid cells are filled and no moves are possible:
-- An alert or overlay displays the message: **"Game Over! Try Again!"**
-- Players can click the "Restart" button to reload the game.
+- **Keyboard and touch:** Play with the arrow keys, or swipe on a phone.
+- **Responsive board:** The board shrinks to fit small screens.
+- **Win screen:** Keep going after 2048, or start a new game.
+- **Game over detection:** The game ends only when the board is full and no merge is left.
+- **Score:** Every merge adds the new tile's value to the score.
 
 ---
 
 ## File Structure
 
 ```
-|-- index.html
-|-- styles.css
-|-- script.js
+|-- index.html     Page structure
+|-- style.css      Styles
+|-- game.js        Game rules (no page code)
+|-- script.js      Drawing, keyboard, swipe and buttons
+|-- game.test.js   Tests for the rules
 |-- README.md
 ```
-
-### `index.html`
-Contains the basic structure of the game and placeholders for the grid and overlay.
-
-### `styles.css`
-Defines styles for the grid, cells, overlay, and game status messages.
-
-### `script.js`
-Includes the game logic for tile movement, merging, and loss detection.
 
 ---
 
@@ -51,15 +31,24 @@ Includes the game logic for tile movement, merging, and loss detection.
 
 1. Clone the repository or download the project files.
 2. Open `index.html` in any modern web browser.
-3. Use arrow keys to play the game.
+
+To run the tests (Node.js 18 or later):
+
+```
+node --test
+```
 
 ---
 
 ## Future Enhancements
 - Add animations for tile movement and merging.
-- Implement scoring and a high-score tracker.
-- Introduce additional difficulty levels.
-- Make the grid size customizable.
+- Save the best score and the current game.
+- Add an undo button.
+
+---
+
+## Credits
+Based on a 2048 version by Fabian Richter (01/2017). The game logic has since been rewritten.
 
 ---
 

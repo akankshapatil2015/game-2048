@@ -1,72 +1,50 @@
-body {
-  background-color: #fff;
-  overflow: hidden;
-  padding: 0;
-  margin: 0;
+* {
+  box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  background-color: #fff;
+  font-family: Nunito, sans-serif;
+}
+
+/* The board shrinks to fit narrow or short screens. */
+.game {
+  --board-size: max(240px, min(520px, 100vw - 24px, 100vh - 150px));
+  position: relative;
+  width: var(--board-size);
+  margin: 0 auto;
+}
 
 /* head */
 .head {
-  height: 120px;
-  width: 510px;
-  margin-left: auto;
-  margin-right: auto;
-  display: block;
-  float: center;
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
+  gap: 2%;
+  height: 120px;
 }
 
-div.game {
-  box-shadow: 0px 0px 3px rgba(0,0,0,0.5);
-}
-
-div.description {
-  height: 250px;
-  width: 300px;
-  top: 1000px;
-  color: #333;
-  font-family: nunito;
-  transform: translate(-50%, -50%) scale(0);
-  position: absolute;
-  left: 50%;
-  top: 425px;
-  background: #fff;
-  padding: 50px;
-  border-radius: 0px;
-  z-index: 1000;
-  box-shadow: 0px 0px 5px rgba(0,0,0,0.5);
-  text-align: center;
-  visibility: hidden;
-  opacity: 0;
-  font-size: 15px;
-  transition: 0.3s all;
-}
-
-.description.show {
-  visibility: visible;
-  opacity: 1;
-  font-size: 15px;
-  transform: translate(-50%, -50%) scale(1);
-  transition: 0.3s all;
+h1 {
+  margin: 0;
+  font-size: calc(var(--board-size) * 0.16);
+  font-weight: 200;
 }
 
 .info {
+  flex: none;
   width: 40px;
   height: 40px;
+  border: 0;
   border-radius: 50%;
-  font-weight: 100;
-  cursor: pointer;
-  border: 0px;
-  border-color: #aaa;
   background-color: #88b1ef;
   color: #fff;
   font-size: 20px;
-  top: 50px;
-  transform: translate(-50%, -50%);
-  margin-left: 25px;
+  cursor: pointer;
   transition: 0.1s background-color;
 }
 
@@ -74,165 +52,109 @@ div.description {
   background-color: #6593d8;
 }
 
-
-.repeat {
-  margin: 0px !important;
-}
-
-.a {
-  font-family: Nunito;
-  font-size: 100px;
-  font-weight: 200;
-  margin-right: 15px
-  
-}
-
 .score {
-  position: relative;
-  width: 100px;
-  height: 100px;
-  top: 10px;
-  font-family: nunito;
-  font-weight: 400;
-  font-size: 30px;
-  color: grey;
+  color: #666;
+  font-size: calc(var(--board-size) * 0.055);
   text-align: center;
 }
 
-
-
-/* field */
-.field, .grid {
-  position: absolute;
-  width: 510px;
-  height: 510px;
+/* board */
+.board {
+  display: grid;
+  grid-template: repeat(4, 1fr) / repeat(4, 1fr);
+  gap: 2%;
+  width: var(--board-size);
+  height: var(--board-size);
+  padding: 2%;
   background-color: #888;
-  top: 150px;
-  border-radius: 0px;
-  border:5px solid #888;
-  display: table;
-  margin-left: auto;
-  margin-right: auto;
-  left: 0;
-  right: 0;
+  touch-action: none; /* swipes move tiles instead of scrolling the page */
+  user-select: none;
+  -webkit-user-select: none;
 }
 
-.field {
-  z-index: 50;
-}
-
-.grid {
-  z-index: 100;
-}
-
-.row, .grid_row {
-  width: 510px;
-  height: 135px;
-  position: relative;
-  display: table-row;
-}
-
-.cell, .grid_cell {
-  background-color: white;
-  width: 125px;
-  height: 125px;
-  position: relative;
-  display: table-cell;
-  border-radius: 0px;
-  border: 5px solid #888;
-  text-align: center;
-  vertical-align: middle;
-  font-family: nunito;
-  font-size: 50px;
-}
-
-.grid_cell {
+.cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
   background-color: #aaa;
-  color: white;
-  
+  font-size: calc(var(--board-size) * 0.1);
 }
 
-div > div > div > div {
-  opacity: 0;
+.medium { font-size: calc(var(--board-size) * 0.09); }
+.small { font-size: calc(var(--board-size) * 0.075); }
+
+/* Values above 8192 keep the default tile colour. */
+.tile { background: #0e2f44; color: white; }
+.tile-2 { background: #fbfced; color: black; }
+.tile-4 { background: #ecefc6; color: black; }
+.tile-8 { background: #ffb296; color: black; }
+.tile-16 { background: #ff7373; color: black; }
+.tile-32 { background: #f6546a; }
+.tile-64 { background: #8b0000; }
+.tile-128 { background: #794044; }
+.tile-256 { background: #31698a; }
+.tile-512 { background: #297a76; }
+.tile-1024 { background: #2d8a68; }
+.tile-2048 { background: #1c9f4e; }
+.tile-4096 { background: #468499; }
+
+/* help */
+.description {
   position: absolute;
+  top: 130px;
+  left: 50%;
+  z-index: 10;
+  width: min(400px, 100%);
+  padding: 30px;
+  background: #fff;
+  box-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+  color: #333;
+  font-size: 15px;
+  text-align: center;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateX(-50%) scale(0);
+  transition: 0.3s all;
 }
 
-.tile {
+.description.show {
+  visibility: visible;
   opacity: 1;
-  width: 118px;
-  height: 126px;
-  background-color: white;
-  z-index: 150;
-  border-radius: 0px;
-  font-weight: 200;
-  top: 0;
-  left: -1px;
-  color: black;
-  transition: 0.3s all;
-  display: -webkit-box;
-  display: -webkit-flex;
-  display: -moz-box;
-  display: -moz-flex;
-  display: -ms-flexbox;
-  display: flex;
-
-  -webkit-box-pack: center;
-  -ms-flex-pack: center;
-  -webkit-justify-content: center;
-  -moz-justify-content: center;
-  justify-content: center;
-
-  -webkit-box-align: center;
-  -ms-flex-align: center;
-  -webkit-align-items: center;
-  -moz-align-items: center;
-  align-items: center;
+  transform: translateX(-50%) scale(1);
 }
 
-#status {
-  width: 100%;
-  height: 100vh;
-}
-
-.won {
-  background-color: #337538;
-  transition: 0.3s all;
-  
-}
-
-.lose {
-  background-color: #7D3C34;
-}
-
-#game-over-overlay {
+/* win / game over */
+.overlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0, 0, 0, 0.7);
-  color: white;
+  inset: 0;
+  z-index: 20;
   display: flex;
-  justify-content: center;
   align-items: center;
-  z-index: 2000;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.7);
 }
 
 .message {
-  background: white;
-  color: black;
   padding: 20px;
   border-radius: 10px;
+  background: white;
   text-align: center;
 }
 
+.message p {
+  margin: 0 0 10px;
+  font-size: 24px;
+}
+
 .message button {
-  margin-top: 10px;
   padding: 10px 20px;
-  background: #88b1ef;
-  color: white;
   border: none;
   border-radius: 5px;
+  background: #88b1ef;
+  color: white;
+  font: inherit;
   cursor: pointer;
 }
 
