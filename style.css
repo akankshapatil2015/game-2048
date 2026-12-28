@@ -57,6 +57,11 @@ h1 {
   background-color: #6593d8;
 }
 
+.info:disabled {
+  background-color: #bbb;
+  cursor: default;
+}
+
 .scores {
   display: flex;
   justify-content: space-between;

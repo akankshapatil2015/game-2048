@@ -8,6 +8,7 @@ const KEYS = {
 };
 const MIN_SWIPE = 30; // pixels
 const SAVE_KEY = 'game-2048';
+const MAX_UNDO = 20;
 
 const boardEl = document.getElementById('board');
 const scoreEl = document.getElementById('value');
@@ -17,18 +18,21 @@ const overlayEl = document.getElementById('overlay');
 const overlayTextEl = document.getElementById('overlay-text');
 const keepGoingEl = document.getElementById('keep-going');
 const newGameEl = document.getElementById('new-game');
+const undoEl = document.getElementById('undo');
+const overlayUndoEl = document.getElementById('overlay-undo');
 
 let board;
 let score;
 let best = 0;
 let keepGoing; // true once the player chooses to continue after 2048
+let history = []; // earlier { board, score, keepGoing } states, newest last
 
 /* Saving. Storage can be blocked or full; the game still works without it. */
 function save() {
   try {
     localStorage.setItem(
       SAVE_KEY,
-      JSON.stringify({ board, score, best, keepGoing })
+      JSON.stringify({ board, score, best, keepGoing, history })
     );
   } catch {}
 }
@@ -47,6 +51,9 @@ function loadGame() {
   board = saved.board;
   score = saved.score;
   keepGoing = saved.keepGoing === true;
+  history = (Array.isArray(saved.history) ? saved.history : []).filter(
+    (state) => isValidBoard(state?.board) && Number.isInteger(state.score)
+  );
   render();
 }
 
@@ -54,6 +61,7 @@ function startGame() {
   board = newBoard();
   score = 0;
   keepGoing = false;
+  history = [];
   render();
 }
 
@@ -69,9 +77,17 @@ function play(direction) {
   const result = move(board, direction);
   if (!result.moved) return;
 
+  history.push({ board, score, keepGoing });
+  if (history.length > MAX_UNDO) history.shift();
   board = addRandomTile(result.board);
   score += result.gained;
   render(result);
+}
+
+function undo() {
+  if (history.length === 0) return;
+  ({ board, score, keepGoing } = history.pop());
+  render();
 }
 
 function createTile(value, row, col) {
@@ -130,6 +146,7 @@ function render(moveResult) {
   best = Math.max(best, score);
   scoreEl.textContent = score;
   bestEl.textContent = best;
+  undoEl.disabled = history.length === 0;
   renderOverlay();
   save();
 }
@@ -142,12 +159,19 @@ function renderOverlay() {
   const won = status === 'won';
   overlayTextEl.textContent = won ? 'You win!' : 'Game over! Try again!';
   keepGoingEl.hidden = !won;
+  overlayUndoEl.hidden = won || history.length === 0;
   (won ? keepGoingEl : newGameEl).focus();
 }
 
 /* Keyboard */
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') helpEl.classList.remove('show');
+
+  if ((event.ctrlKey || event.metaKey) && event.key === 'z') {
+    event.preventDefault();
+    undo();
+    return;
+  }
 
   const direction = KEYS[event.key];
   if (!direction || event.ctrlKey || event.altKey || event.metaKey) return;
@@ -184,6 +208,8 @@ document.getElementById('help').addEventListener('click', () => {
   helpEl.classList.toggle('show');
 });
 document.getElementById('restart').addEventListener('click', startGame);
+undoEl.addEventListener('click', undo);
+overlayUndoEl.addEventListener('click', undo);
 newGameEl.addEventListener('click', startGame);
 keepGoingEl.addEventListener('click', () => {
   keepGoing = true;

@@ -11,6 +11,7 @@ A 2048 game built with HTML, CSS, and JavaScript. Combine tiles of the same valu
 - **Win screen:** Keep going after 2048, or start a new game.
 - **Game over detection:** The game ends only when the board is full and no merge is left.
 - **Animations:** Tiles slide, merge and pop in (turned off if the device asks for reduced motion).
+- **Undo:** Take back up to 20 moves with the undo button or Ctrl+Z.
 - **Saved progress:** The best score and current game are kept in the browser.
 - **Score:** Every merge adds the new tile's value to the score.
 
@@ -39,11 +40,6 @@ To run the tests (Node.js 18 or later):
 ```
 node --test
 ```
-
----
-
-## Future Enhancements
-- Add an undo button.
 
 ---
 
